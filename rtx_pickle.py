@@ -1,3 +1,4 @@
+# 초기 실험용 Edge TTS 버전: 현재 프로젝트 코드는 rtx_pickle_pyttsx3.py를 사용합니다.
 import re
 import asyncio
 import tempfile
