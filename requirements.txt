@@ -1,3 +1,4 @@
+# 이전 Edge TTS 버전용 의존성. 현재 pyttsx3 버전은 requirements-local-tts.txt를 사용하세요.
 numpy
 scipy
 noisereduce
