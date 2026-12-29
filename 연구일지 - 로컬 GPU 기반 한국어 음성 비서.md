@@ -45,10 +45,10 @@ faster-whisper (STT) → 로컬 Gemma API → pyttsx3 / SAPI5
 Apple Silicon Mac의 16GB 통합 메모리에서 30B 모델과 긴 문맥을 시험했다. 사용 기록에는 시스템 메모리 점유와 스왑으로 속도가 저하됐다고 남아 있다.
 
 **2. 경량 프로토타입**  
-더 작은 모델과 mlx-whisper, Edge TTS로 음성 대화 흐름을 실험했다.
+초기 실험에서는 더 작은 모델과 mlx-whisper, Edge TTS로 음성 대화 흐름을 시험했다. 현재 음성 합성은 pyttsx3를 사용한다.
 
 **3. GPU 서버 이전**  
-Windows RTX A4000 환경으로 옮겨 faster-whisper CUDA와 Qwen2.5-Coder-14B GGUF, Unsloth 로컬 API를 연결했다. Gradio의 `gr.State`로 대화 상태를 세션별로 분리했다.
+Windows RTX A4000 환경으로 옮길 당시 faster-whisper CUDA와 Qwen2.5-Coder-14B GGUF, Unsloth 로컬 API를 연결했다. 이후 Gemma-3-12B로 전환했다. Gradio의 `gr.State`로 대화 상태를 세션별로 분리했다.
 
 **4. 기기 간 접속**  
 Gradio Share를 사용해 Windows 서버에서 처리하고 Mac 브라우저에서 음성을 주고받는 구성을 시험했다.
@@ -78,7 +78,7 @@ Gradio Share를 사용해 Windows 서버에서 처리하고 Mac 브라우저에�
 - [ ] 녹음 길이별 STT·LLM·TTS 및 전체 응답 시간 반복 측정
 - [ ] 동시 접속, GPU 메모리 사용량과 임시 파일 정리 검증
 - [ ] 외부 공유 전 인증·접근 제어 마련
-- [ ] 오프라인 TTS 대안 검토
+- [ ] Windows SAPI5 한국어 음성 선택과 WAV 재생 검증
 
 ---
 
