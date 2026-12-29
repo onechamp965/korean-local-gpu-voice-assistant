@@ -22,7 +22,7 @@ Python 3.12, 호환되는 NVIDIA 드라이버·CUDA/cuDNN, Unsloth 서버와 로
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install numpy scipy noisereduce gradio edge-tts faster-whisper openai duckduckgo-search
+python -m pip install -r requirements.txt
 $env:UNSLOTH_API_KEY = "서버에서 발급한 키"
 python rtx_pickle_latest.py
 ```
