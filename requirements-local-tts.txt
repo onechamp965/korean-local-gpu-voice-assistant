@@ -1,2 +1,8 @@
--r requirements.txt
+numpy
+scipy
+noisereduce
+gradio
 pyttsx3
+faster-whisper
+openai
+duckduckgo-search
