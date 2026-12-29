@@ -52,7 +52,7 @@ $env:UNSLOTH_API_KEY = "서버에서 발급한 키"
 python rtx_pickle_pyttsx3.py
 ```
 
-코드는 이름이나 ID에 Korean, KR 또는 Heami가 포함된 음성을 찾아 사용합니다. 찾지 못하면 시스템 기본 음성이 선택될 수 있습니다. **Windows 음성 선택·WAV 생성·브라우저 재생과 동시 요청은 아직 검증하지 않았습니다.** 검색과 Gradio Share는 인터넷에 의존하며, 서버에서 두 스크립트를 동시에 실행하면 같은 포트가 충돌합니다.
+코드는 이름이나 ID에 Korean, KR 또는 Heami가 포함된 음성을 찾아 사용합니다. 찾지 못하면 시스템 기본 음성이 선택될 수 있습니다. **Windows 음성 선택·WAV 생성·브라우저 재생과 동시 요청은 아직 검증하지 않았습니다.** 현재 설정은 인증 없이 Gradio Share를 사용하므로 링크 접근을 주의하세요. 검색과 Gradio Share는 인터넷에 의존하며, 서버에서 두 스크립트를 동시에 실행하면 같은 포트가 충돌합니다.
 
 <details>
 <summary>이전 Edge TTS 버전 실행 안내</summary>
@@ -90,7 +90,7 @@ python rtx_pickle_latest.py
 브라우저 음성 재생 ← pyttsx3 / Windows SAPI5 ← 응답 텍스트
 ```
 
-아래 설명은 초기 프로토타입 기준이며, 최신 버전은 위의 별도 안내를 참고하세요. 초기 프로토타입은 녹음 또는 업로드가 바뀌면 처리하는 방식입니다. 연속적인 양방향 스트리밍이나 종단 간 지연 시간은 확인되지 않았습니다. STT와 LLM은 로컬에서 수행하지만 Edge TTS와 외부 공유 터널은 인터넷에 의존하므로 전체 시스템이 완전한 오프라인 구성은 아닙니다. 서비스 정책이나 운영 환경에 따라 이용 가능성과 제한이 달라질 수 있습니다.
+현재 버전은 마이크 입력을 모아 발화 종료 후 처리합니다. 검색과 외부 공유에는 인터넷이 필요하며, 연속적인 양방향 동시 대화나 종단 간 지연 시간은 확인되지 않았습니다. 서비스 정책이나 운영 환경에 따라 이용 가능성과 제한이 달라질 수 있습니다.
 
 ## 초기 프로토타입 환경과 구성
 
@@ -132,7 +132,7 @@ python rtx_pickle_latest.py
 
 ## 코드와 실행 시 참고 사항
 
-[rtx_pickle_pyttsx3.py](rtx_pickle_pyttsx3.py)가 현재 pyttsx3 기반 코드입니다. [rtx_pickle_latest.py](rtx_pickle_latest.py)와 [rtx_pickle.py](rtx_pickle.py)는 이전 Edge TTS 코드입니다. Python 3.12, 호환되는 NVIDIA 드라이버·CUDA 라이브러리, Unsloth의 로컬 API와 모델이 필요하며, `numpy`, `soundfile`, `gradio`, `edge-tts`, `faster-whisper`, `openai` 패키지를 사용합니다. 정확한 의존성 버전과 설치 절차는 원본에 없어 재현 검증이 필요합니다. API 키 자리표시자는 실제 키가 아니며, 실제 키는 코드나 저장소에 올리지 말고 환경 변수 등으로 관리해야 합니다.
+[rtx_pickle_pyttsx3.py](rtx_pickle_pyttsx3.py)가 현재 pyttsx3 기반 코드입니다. [rtx_pickle_latest.py](rtx_pickle_latest.py)와 [rtx_pickle.py](rtx_pickle.py)는 이전 Edge TTS 코드입니다. Python 3.12, 호환되는 NVIDIA 드라이버·CUDA 라이브러리, Unsloth의 로컬 API와 모델이 필요하며, 현재 버전은 `numpy`, `scipy`, `noisereduce`, `gradio`, `pyttsx3`, `faster-whisper`, `openai`, `duckduckgo-search`를 사용합니다. 정확한 의존성 버전과 설치 절차는 원본에 없어 재현 검증이 필요합니다. API 키 자리표시자는 실제 키가 아니며, 실제 키는 코드나 저장소에 올리지 말고 환경 변수 등으로 관리해야 합니다.
 
 현재 코드는 `share=True`와 `0.0.0.0`으로 실행하며 별도의 접속 인증이 없습니다. 외부 공유 전에 접근 제어와 사용량 제한을 마련하세요. 임시 음성 파일 정리, 예외 처리, 대화 길이 제한과 동시 요청 안정성도 추가 검증이 필요합니다. 원본 코드의 단순 보간 리샘플링은 고품질 오디오 변환을 보장하지 않습니다.
 
