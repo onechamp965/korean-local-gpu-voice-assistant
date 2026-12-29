@@ -57,9 +57,9 @@ Mac에서 모델을 시험하고 Windows GPU 서버로 옮기는 과정에서 �
 
 ### 최종 사양의 오프라인 TTS와 현재 코드 차이
 
-- **상태:** 최종 사양에는 Windows SAPI5의 Microsoft Heami 음성을 `pyttsx3`로 사용하고 속도를 185로 설정했다고 기록되어 있다. 최신 pyttsx3 코드는 아직 받지 않아 저장소에서 이 구성을 확인하거나 실행하지 못했다.
-- **현재 공개 코드:** `rtx_pickle_latest.py`는 인터넷이 필요한 Edge TTS를 사용한다. `requirements.txt`도 현재 공개 코드 기준이다.
-- **확인할 점:** Windows에 한국어 음성이 설치되어 있는지, 음성 선택과 파일 생성·브라우저 재생이 가능한지, 동시 요청 시 문제가 없는지 최신 코드 수령 후 확인한다. TTS 약 0.05초라는 사용자 기록은 측정 조건이 없어 재현 가능한 결과로 확인되지 않았다.
+- **상태:** 최종 사양에는 Windows SAPI5의 Microsoft Heami 음성을 `pyttsx3`로 사용하고 속도를 185로 설정했다고 기록되어 있다. 제공받은 pyttsx3 코드를 바탕으로 `rtx_pickle_pyttsx3.py`를 추가했으나 Windows에서 실행하지 못했다.
+- **현재 공개 코드:** `rtx_pickle_latest.py`는 인터넷이 필요한 Edge TTS 버전이며, `rtx_pickle_pyttsx3.py`는 Windows 로컬 TTS 버전이다. `requirements-local-tts.txt`에 pyttsx3가 포함된다.
+- **확인할 점:** Windows에 한국어 음성이 설치되어 있는지, 음성 선택과 파일 생성·브라우저 재생이 가능한지, 동시 요청 시 문제가 없는지 실제 Windows 환경에서 확인한다. TTS 약 0.05초라는 사용자 기록은 측정 조건이 없어 재현 가능한 결과로 확인되지 않았다.
 
 ### 잡음 제거와 발화 종료
 
@@ -85,4 +85,4 @@ Mac에서 모델을 시험하고 Windows GPU 서버로 옮기는 과정에서 �
 - 문제가 발생한 시점의 Python·패키지·CUDA·드라이버 버전과 오류 로그
 - Gemma·웹 검색이 포함된 최신 코드의 실행 조건과 별도 대화 기록 정제 구현
 - 질문·정답·출처가 있는 모델 답변 비교 및 변경 전후 결과
-- GPU 적재량, STT·TTS 및 전체 응답 시간의 측정 조건\n- pyttsx3 최신 코드와 Windows 한국어 음성 설치·동작 결과
+- GPU 적재량, STT·TTS 및 전체 응답 시간의 측정 조건\n- Windows 한국어 음성 설치, pyttsx3 WAV 생성·재생 및 동시 요청 결과
