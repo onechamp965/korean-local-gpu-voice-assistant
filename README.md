@@ -4,14 +4,14 @@ Mac에서 시작한 음성 비서 프로토타입을 Windows GPU 서버로 옮�
 
 ## 최종 시스템 사양과 공개 코드의 상태
 
-아래는 사용자가 제공한 최종 구성 기록입니다. **pyttsx3 버전 코드는 아직 전달받지 않아 저장소에서 실행할 수 없습니다.** 현재 공개된 최신 코드는 Edge TTS를 사용합니다. 최종 사양의 오프라인 TTS가 공개 코드에 반영된 것으로 오해하지 않도록 구분합니다.
+아래는 사용자가 제공한 최종 구성 기록입니다. `pyttsx3` 버전과 Edge TTS 버전을 별도 파일로 제공합니다. Windows SAPI5를 사용하는 버전은 제공된 코드를 바탕으로 편의 기능을 유지해 정리했으며, Windows에서 재실행하지 않았습니다.
 
 | 구성 | 최종 사양 기록 | 현재 공개된 최신 코드 |
 | --- | --- | --- |
 | 서버·클라이언트 | Windows 11, RTX A4000 16GB 서버 / 브라우저 클라이언트 | Windows GPU와 Gradio 브라우저 접속 구성 |
 | 음성 인식 | faster-whisper large-v3-turbo, CUDA float16, VAD | 동일 모델·CUDA·VAD; NumPy·SciPy 기반 오디오 처리 |
 | 언어 모델 | Gemma-3-12B-it GGUF Q4_K_M, Unsloth 로컬 API | Gemma 모델 ID 설정; 양자화 파일은 서버에서 선택 |
-| 음성 합성 | pyttsx3, Windows SAPI5, Microsoft Heami, rate 185 | **Edge TTS 사용**; pyttsx3 코드 수령 대기 |
+| 음성 합성 | pyttsx3, Windows SAPI5, Microsoft Heami, rate 185 | `rtx_pickle_pyttsx3.py`: 로컬 음성 / `rtx_pickle_latest.py`: Edge TTS |
 | 외부 서비스 | 선택적 DuckDuckGo 검색, Gradio Share | 검색과 공유를 사용하며 인터넷 필요 |
 
 최종 사양에서 음성 합성을 로컬로 수행하더라도, **웹 검색이나 외부 공유를 사용할 때는 인터넷이 필요합니다.** OS에 한국어 음성이 설치되어 있는지도 확인해야 합니다.
@@ -29,7 +29,7 @@ Mac에서 시작한 음성 비서 프로토타입을 Windows GPU 서버로 옮�
 
 ## 최신 버전 빠르게 보기
 
-[최신 핸즈프리 코드](rtx_pickle_latest.py) · [초기 프로토타입](rtx_pickle.py) · [문제 해결 기록](TROUBLESHOOTING.md)
+[Windows 로컬 TTS 버전](rtx_pickle_pyttsx3.py) · [Edge TTS 버전](rtx_pickle_latest.py) · [초기 프로토타입](rtx_pickle.py) · [문제 해결 기록](TROUBLESHOOTING.md)
 
 최신 코드는 Gemma 3 12B, 마이크 스트리밍, 발화 종료 감지, 잡음 감소, 선택형 웹 검색과 대화 초기화 버튼을 제공합니다. 실시간 마이크 청크를 모아 말이 끝난 뒤 답하는 방식이며, 연속 양방향 동시 대화는 아닙니다. 이 버전은 제공된 코드를 바탕으로 환경 변수와 초기화 버튼을 추가한 것으로, Windows GPU에서 재실행하지 않았습니다.
 
@@ -40,7 +40,7 @@ Mac에서 시작한 음성 비서 프로토타입을 Windows GPU 서버로 옮�
 - 음성 합성: Edge TTS `ko-KR-SunHiNeural` (인터넷 연결 필요).
 - 웹 검색: DuckDuckGo 검색을 선택할 수 있으며 검색어와 음성 합성 텍스트는 각각 외부 서비스로 전송됩니다.
 
-### Windows 실행 안내
+### Windows 실행 안내 (Edge TTS 버전)
 
 Python 3.12, 호환되는 NVIDIA 드라이버·CUDA/cuDNN, Unsloth 서버와 로드된 Gemma 모델이 필요합니다. 패키지 버전은 아직 고정·재현 검증되지 않았습니다. PowerShell에서 저장소 폴더로 이동한 뒤:
 
@@ -57,6 +57,18 @@ python rtx_pickle_latest.py
 브라우저에서 마이크 권한을 허용하고 녹음 버튼을 누르세요. 잡음 제거와 검색을 선택하고 민감도를 조절할 수 있습니다. 검색이나 API·음성 합성이 실패하면 경고가 표시됩니다. 검색 결과를 사용해도 답변을 사실로 단정하지 말고 확인하세요. 초기화 버튼은 대화와 녹음 상태를 초기화합니다. 최신 코드에는 파일 업로드 입력이 없으며, 초기 코드는 파일 업로드를 지원합니다.
 
 **외부 공개 주의:** 최신 코드는 `share=True`와 `0.0.0.0`으로 실행하고 접속 인증이 없습니다. 링크를 가진 사용자가 서버를 사용할 수 있으므로 공유 전 접근 제어를 마련하세요. 임시 음성 파일 정리, 예외 처리 및 대화 길이 제한도 보완이 필요합니다.
+
+### Windows 로컬 TTS 버전 실행
+
+같은 Windows 환경에서 SAPI5 한국어 음성이 설치되어 있어야 합니다. 위 가상환경에서 다음을 실행하세요.
+
+```powershell
+python -m pip install -r requirements-local-tts.txt
+$env:UNSLOTH_API_KEY = "서버에서 발급한 키"
+python rtx_pickle_pyttsx3.py
+```
+
+코드는 이름이나 ID에 Korean, KR 또는 Heami가 포함된 음성을 찾아 사용합니다. 찾지 못하면 시스템 기본 음성이 선택될 수 있습니다. `requirements-local-tts.txt`는 기존 공통 목록을 포함하므로 Edge TTS 패키지도 설치합니다. **Windows 음성 선택·WAV 생성·브라우저 재생과 동시 요청은 아직 검증하지 않았습니다.** 검색과 Gradio Share는 인터넷에 의존하며, 서버에서 두 스크립트를 동시에 실행하면 같은 포트가 충돌합니다.
 
 ## 프로젝트 목표
 
@@ -124,4 +136,4 @@ Windows GPU 서버: faster-whisper → Unsloth 로컬 LLM API
 - 녹음 길이별 STT·LLM·TTS 및 전체 응답 시간 측정
 - 동시 접속과 VRAM 사용량 검증
 - 인증, 임시 파일 정리, 예외 처리 보완
-- pyttsx3 최신 코드를 받은 뒤 Windows SAPI5 음성과 오프라인 동작 검증
+- Windows SAPI5 한국어 음성 선택, WAV 재생 및 오프라인 동작 검증
