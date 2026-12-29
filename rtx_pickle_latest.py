@@ -11,17 +11,21 @@ from faster_whisper import WhisperModel
 from openai import OpenAI
 from duckduckgo_search import DDGS
 
+# 실행 전에 설정을 확인해 불필요한 모델 로딩을 피합니다.
+if not os.environ.get("UNSLOTH_API_KEY"):
+    raise SystemExit("UNSLOTH_API_KEY 환경 변수에 Unsloth API 키를 설정하세요.")
+
 # 1. RTX A4000 CUDA 음성 인식 (STT)
 stt_model = WhisperModel("large-v3-turbo", device="cuda", compute_type="float16")
 
 # 2. Unsloth 로컬 API 연결 (Gemma-3-12B)
-API_HOST = "127.0.0.1"
-API_PORT = "8888"
+API_HOST = os.environ.get("UNSLOTH_API_HOST", "127.0.0.1")
+API_PORT = os.environ.get("UNSLOTH_API_PORT", "8888")
 client = OpenAI(
     base_url=f"http://{API_HOST}:{API_PORT}/v1",
-    api_key=os.environ.get("UNSLOTH_API_KEY") or "여기에_발급된_키_붙여넣기"
+    api_key=os.environ.get("UNSLOTH_API_KEY") or "UNSLOTH_API_KEY를_설정하세요"
 )
-MODEL_NAME = "unsloth/gemma-3-12b-it-GGUF"
+MODEL_NAME = os.environ.get("UNSLOTH_MODEL_NAME", "unsloth/gemma-3-12b-it-GGUF")
 
 SYSTEM_PROMPT = {
     "role": "system",
@@ -40,6 +44,7 @@ def search_web(query):
             return ""
         return "\n".join([f"- {r['title']}: {r['body']}" for r in results])
     except Exception:
+        gr.Warning("웹 검색에 실패했습니다. 검색 결과 없이 답변합니다.")
         return ""
 
 async def generate_tts(text):
@@ -121,19 +126,27 @@ def run_ai_pipeline(audio_16k, noise_profile, enable_nr, use_search, chat_histor
     chat_history = chat_history + [{"role": "user", "content": user_text}]
 
     # AI 답변 생성
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=state_messages,
-        max_tokens=250,
-        temperature=0.3
-    )
-    ai_text = response.choices[0].message.content.strip()
+    try:
+        response = client.chat.completions.create(
+            model=MODEL_NAME, messages=state_messages, max_tokens=250, temperature=0.3
+        )
+        ai_text = (response.choices[0].message.content or "").strip()
+        if not ai_text:
+            raise ValueError("빈 응답")
+    except Exception:
+        state_messages.pop()
+        gr.Warning("AI 응답에 실패했습니다. 서버, 모델과 API 키를 확인해 주세요.")
+        return chat_history, None, state_messages
     state_messages[-1]["content"] = user_text
     state_messages.append({"role": "assistant", "content": ai_text})
     chat_history = chat_history + [{"role": "assistant", "content": ai_text}]
 
     # 음성 합성
-    audio_out = asyncio.run(generate_tts(ai_text))
+    try:
+        audio_out = asyncio.run(generate_tts(ai_text))
+    except Exception:
+        audio_out = None
+        gr.Warning("음성 합성에 실패했습니다. 텍스트 답변을 확인해 주세요.")
     return chat_history, audio_out, state_messages
 
 def stream_voice_chat(new_chunk, stream_state, sensitivity, enable_nr, use_search, chat_history, state_messages):
