@@ -5,9 +5,7 @@
 > **연구 질문**  
 > 제한된 메모리의 노트북에서 시작한 한국어 음성 대화를 GPU 워크스테이션과 브라우저로 나누어 구현할 수 있을까?
 
-[프로젝트 코드와 README](./README.md) · [Notion 프로젝트 페이지](https://app.notion.com/p/445a47bd4a8f8004921dc6502a08ea6a?source=copy_link)
-
-> Notion 페이지는 공유 권한이 있는 계정에서 열 수 있습니다.
+[프로젝트 코드와 README](./README.md) · [Notion 프로젝트 페이지](https://clover-fear-67b.notion.site/GPU-AI-445a47bd4a8f8004921dc6502a08ea6a)
 
 ---
 
@@ -84,4 +82,4 @@ Gradio Share를 사용해 Windows 서버에서 처리하고 Mac 브라우저에�
 
 ---
 
-📂 [프로젝트 저장소](https://github.com/onechamp965/korean-local-gpu-voice-assistant) · 📝 [Notion에서 보기](https://app.notion.com/p/445a47bd4a8f8004921dc6502a08ea6a?source=copy_link)
+📂 [프로젝트 저장소](https://github.com/onechamp965/korean-local-gpu-voice-assistant) · 📝 [Notion에서 보기](https://clover-fear-67b.notion.site/GPU-AI-445a47bd4a8f8004921dc6502a08ea6a)
