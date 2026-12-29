@@ -16,7 +16,7 @@
 | **문제** | 16GB 통합 메모리의 Mac에서 대형 모델과 긴 문맥을 시험할 때 스왑으로 응답이 느려짐 |
 | **접근** | STT와 LLM을 Windows GPU 서버로 옮기고 브라우저를 음성 입출력 창구로 사용 |
 | **결과** | Windows에서 처리하고 Mac 브라우저에서 음성을 주고받는 프로토타입을 시험 |
-| **핵심 기술** | Python · Gradio · faster-whisper · CUDA · Unsloth · Qwen · Edge TTS |
+| **핵심 기술** | Python · Gradio · faster-whisper · CUDA · Unsloth · Gemma · pyttsx3 |
 | **기록 범위** | 제공된 구축 일지 기반. 별도의 재현 실험이나 성능 검증은 수행하지 않음 |
 
 ## 01 · 배경과 목표
@@ -26,7 +26,7 @@
 ```text
 브라우저 녹음 / 파일 업로드
            ↓
-faster-whisper (STT) → 로컬 LLM API → Edge TTS
+faster-whisper (STT) → 로컬 Gemma API → pyttsx3 / SAPI5
                                           ↓
                                     브라우저 재생
 ```
@@ -35,8 +35,8 @@ faster-whisper (STT) → 로컬 LLM API → Edge TTS
 | --- | --- | --- |
 | 서버 | Windows 11 · RTX A4000 16GB | 추론 및 웹 인터페이스 실행 |
 | 음성 인식 | faster-whisper large-v3-turbo · CUDA | 한국어 음성을 텍스트로 변환 |
-| 응답 생성 | Qwen2.5-Coder-14B GGUF · Unsloth | 로컬 API로 답변 생성 |
-| 음성 합성 | Edge TTS · ko-KR-SunHiNeural | 응답 텍스트를 음성으로 변환 |
+| 응답 생성 | Gemma-3-12B-it GGUF · Unsloth | 로컬 API로 답변 생성 |
+| 음성 합성 | pyttsx3 · Windows SAPI5 | 응답 텍스트를 로컬 음성으로 변환 |
 | 접속 | Gradio · Gradio Share | 브라우저 UI 및 임시 HTTPS 공유 |
 
 ## 02 · 진행 과정
@@ -70,7 +70,7 @@ Gradio Share를 사용해 Windows 서버에서 처리하고 Mac 브라우저에�
 
 사용자 기록에 따르면 Windows GPU 서버와 Mac 브라우저 사이에서 음성 대화를 시험했다. 모델의 크기와 컨텍스트 길이를 실제 사용 가능한 메모리와 함께 고려해야 했고, 서버와 클라이언트를 분리해 가벼운 기기에서도 접근하는 구조를 경험했다.
 
-이 구현은 **녹음 또는 업로드 후 처리하는 프로토타입**이다. STT와 LLM은 로컬에서 실행하지만 Edge TTS와 공유 터널은 인터넷에 의존한다. 원본에 적힌 STT 약 0.2~0.3초는 입력 길이와 측정 조건이 없어 재현 가능한 일반 성능 수치로 보기 어렵다.
+현재 구현은 **마이크 청크를 모아 발화 종료 후 처리하는 프로토타입**이다. STT·LLM과 pyttsx3 음성 합성은 로컬 구성이며 웹 검색과 공유 터널은 인터넷에 의존한다. pyttsx3 코드의 Windows 실행은 별도 확인이 필요하다. 원본에 적힌 STT 약 0.2~0.3초는 입력 길이와 측정 조건이 없어 재현 가능한 일반 성능 수치로 보기 어렵다.
 
 ## 05 · 다음 연구
 
