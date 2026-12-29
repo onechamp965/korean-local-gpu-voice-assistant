@@ -41,6 +41,8 @@ Windows GPU 서버: faster-whisper → Unsloth 로컬 LLM API
 
 ## 문제 해결 기록
 
+상세 원인과 대응은 [트러블슈팅 문서](TROUBLESHOOTING.md)를 참고하세요. 후속 Gemma·검색 연동 기록은 현재 공개된 프로토타입 코드와 구분해 설명합니다.
+
 | 현상 | 당시 분석과 대응 |
 | --- | --- |
 | Unsloth 401 오류 및 포트 충돌 | 남아 있던 프로세스를 종료하고 다시 실행 |
