@@ -11,7 +11,7 @@ Mac에서 시작한 음성 비서 프로토타입을 Windows GPU 서버로 옮�
 | 서버·클라이언트 | Windows 11, RTX A4000 16GB 서버 / 브라우저 클라이언트 | Windows GPU와 Gradio 브라우저 접속 구성 |
 | 음성 인식 | faster-whisper large-v3-turbo, CUDA float16, VAD | 동일 모델·CUDA·VAD; NumPy·SciPy 기반 오디오 처리 |
 | 언어 모델 | Gemma-3-12B-it GGUF Q4_K_M, Unsloth 로컬 API | Gemma 모델 ID 설정; 양자화 파일은 서버에서 선택 |
-| 음성 합성 | pyttsx3, Windows SAPI5, Microsoft Heami, rate 185 | `rtx_pickle_pyttsx3.py`: 로컬 음성 / `rtx_pickle_latest.py`: Edge TTS |
+| 음성 합성 | pyttsx3, Windows SAPI5, Microsoft Heami, rate 185 | `rtx_pickle_pyttsx3.py` — 현재 로컬 음성 합성 코드 |
 | 외부 서비스 | 선택적 DuckDuckGo 검색, Gradio Share | 검색과 공유를 사용하며 인터넷 필요 |
 
 최종 사양에서 음성 합성을 로컬로 수행하더라도, **웹 검색이나 외부 공유를 사용할 때는 인터넷이 필요합니다.** OS에 한국어 음성이 설치되어 있는지도 확인해야 합니다.
@@ -29,7 +29,7 @@ Mac에서 시작한 음성 비서 프로토타입을 Windows GPU 서버로 옮�
 
 ## 현재 프로젝트: pyttsx3 로컬 TTS
 
-[Windows 로컬 TTS 버전](rtx_pickle_pyttsx3.py) · [Edge TTS 버전](rtx_pickle_latest.py) · [초기 프로토타입](rtx_pickle.py) · [문제 해결 기록](TROUBLESHOOTING.md)
+[현재 코드: pyttsx3](rtx_pickle_pyttsx3.py) · [문제 해결 기록](TROUBLESHOOTING.md)
 
 최신 코드는 Gemma 3 12B, 마이크 스트리밍, 발화 종료 감지, 잡음 감소, 선택형 웹 검색과 대화 초기화 버튼을 제공합니다. 실시간 마이크 청크를 모아 말이 끝난 뒤 답하는 방식이며, 연속 양방향 동시 대화는 아닙니다. 이 버전은 제공된 코드를 바탕으로 환경 변수와 초기화 버튼을 추가한 것으로, Windows GPU에서 재실행하지 않았습니다.
 
@@ -55,7 +55,7 @@ python rtx_pickle_pyttsx3.py
 코드는 이름이나 ID에 Korean, KR 또는 Heami가 포함된 음성을 찾아 사용합니다. 찾지 못하면 시스템 기본 음성이 선택될 수 있습니다. **Windows 음성 선택·WAV 생성·브라우저 재생과 동시 요청은 아직 검증하지 않았습니다.** 현재 설정은 인증 없이 Gradio Share를 사용하므로 링크 접근을 주의하세요. 검색과 Gradio Share는 인터넷에 의존하며, 서버에서 두 스크립트를 동시에 실행하면 같은 포트가 충돌합니다.
 
 <details>
-<summary>이전 Edge TTS 버전 실행 안내</summary>
+<summary>이전 실험: Edge TTS 버전 (현재 사용하지 않음)</summary>
 
 
 
@@ -132,7 +132,7 @@ python rtx_pickle_latest.py
 
 ## 코드와 실행 시 참고 사항
 
-[rtx_pickle_pyttsx3.py](rtx_pickle_pyttsx3.py)가 현재 pyttsx3 기반 코드입니다. [rtx_pickle_latest.py](rtx_pickle_latest.py)와 [rtx_pickle.py](rtx_pickle.py)는 이전 Edge TTS 코드입니다. Python 3.12, 호환되는 NVIDIA 드라이버·CUDA 라이브러리, Unsloth의 로컬 API와 모델이 필요하며, 현재 버전은 `numpy`, `scipy`, `noisereduce`, `gradio`, `pyttsx3`, `faster-whisper`, `openai`, `duckduckgo-search`를 사용합니다. 정확한 의존성 버전과 설치 절차는 원본에 없어 재현 검증이 필요합니다. API 키 자리표시자는 실제 키가 아니며, 실제 키는 코드나 저장소에 올리지 말고 환경 변수 등으로 관리해야 합니다.
+[rtx_pickle_pyttsx3.py](rtx_pickle_pyttsx3.py)가 현재 pyttsx3 기반 코드입니다. 이전 실험 파일인 [rtx_pickle_latest.py](rtx_pickle_latest.py)는 이름과 달리 이전 Edge TTS 코드이며, [rtx_pickle.py](rtx_pickle.py)도 초기 버전입니다. Python 3.12, 호환되는 NVIDIA 드라이버·CUDA 라이브러리, Unsloth의 로컬 API와 모델이 필요하며, 현재 버전은 `numpy`, `scipy`, `noisereduce`, `gradio`, `pyttsx3`, `faster-whisper`, `openai`, `duckduckgo-search`를 사용합니다. 정확한 의존성 버전과 설치 절차는 원본에 없어 재현 검증이 필요합니다. API 키 자리표시자는 실제 키가 아니며, 실제 키는 코드나 저장소에 올리지 말고 환경 변수 등으로 관리해야 합니다.
 
 현재 코드는 `share=True`와 `0.0.0.0`으로 실행하며 별도의 접속 인증이 없습니다. 외부 공유 전에 접근 제어와 사용량 제한을 마련하세요. 임시 음성 파일 정리, 예외 처리, 대화 길이 제한과 동시 요청 안정성도 추가 검증이 필요합니다. 원본 코드의 단순 보간 리샘플링은 고품질 오디오 변환을 보장하지 않습니다.
 
