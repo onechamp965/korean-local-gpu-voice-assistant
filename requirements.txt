@@ -1,0 +1,8 @@
+numpy
+scipy
+noisereduce
+gradio
+edge-tts
+faster-whisper
+openai
+duckduckgo-search
