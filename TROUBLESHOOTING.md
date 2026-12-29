@@ -21,7 +21,7 @@ Mac에서 모델을 시험하고 Windows GPU 서버로 옮기는 과정에서 �
 ### 코딩 모델의 일반 상식 답변 오류
 - **현상:** Qwen2.5-Coder-14B에 중국의 대표 음식을 묻자 갈비탕과 비빔밥을 답한 사례가 기록됐다.
 - **대응:** 제공된 후속 기록에서는 Gemma-3-12B-it로 바꾸고 DuckDuckGo 검색 결과를 참고 자료로 연결했으며 `temperature=0.3`을 적용했다.
-- **확인할 점:** 초기 코드에는 Qwen 모델이 설정되어 있고, 최신 `rtx_pickle_latest.py`에는 Gemma 설정과 검색 연동이 포함되어 있다. 질문별 비교 결과와 검색 자료 인용, 실패 처리도 확인이 필요하다. 낮은 temperature나 검색 연결이 정확성을 보장하지는 않는다.
+- **확인할 점:** 초기 코드에는 Qwen 모델이 설정되어 있고, 현재 `rtx_pickle_pyttsx3.py`에는 Gemma 설정과 검색 연동이 포함되어 있다. 질문별 비교 결과와 검색 자료 인용, 실패 처리도 확인이 필요하다. 낮은 temperature나 검색 연결이 정확성을 보장하지는 않는다.
 
 ## 3. 로컬 서버와 API
 
@@ -55,10 +55,10 @@ Mac에서 모델을 시험하고 Windows GPU 서버로 옮기는 과정에서 �
 - **현상:** `cublas64_12.dll`을 찾지 못해 GPU 음성 인식이 실패했다.
 - **대응:** 실행 환경의 `PATH`에 가상환경 내 CUDA 관련 DLL 폴더를 추가했다. 드라이버·CUDA·cuDNN 및 패키지 버전 호환도 함께 확인해야 한다.
 
-### 최종 사양의 오프라인 TTS와 현재 코드 차이
+### 현재 로컬 TTS와 이전 Edge TTS 버전
 
 - **상태:** 최종 사양에는 Windows SAPI5의 Microsoft Heami 음성을 `pyttsx3`로 사용하고 속도를 185로 설정했다고 기록되어 있다. 제공받은 pyttsx3 코드를 바탕으로 `rtx_pickle_pyttsx3.py`를 추가했으나 Windows에서 실행하지 못했다.
-- **현재 공개 코드:** `rtx_pickle_latest.py`는 인터넷이 필요한 Edge TTS 버전이며, `rtx_pickle_pyttsx3.py`는 Windows 로컬 TTS 버전이다. `requirements-local-tts.txt`에 pyttsx3가 포함된다.
+- **코드 구분:** 현재 코드는 `rtx_pickle_pyttsx3.py`이며 Windows 로컬 TTS를 사용한다. `rtx_pickle_latest.py`는 이름과 달리 이전 인터넷 기반 Edge TTS 실험 코드다. `requirements-local-tts.txt`에 pyttsx3가 포함된다.
 - **확인할 점:** Windows에 한국어 음성이 설치되어 있는지, 음성 선택과 파일 생성·브라우저 재생이 가능한지, 동시 요청 시 문제가 없는지 실제 Windows 환경에서 확인한다. TTS 약 0.05초라는 사용자 기록은 측정 조건이 없어 재현 가능한 결과로 확인되지 않았다.
 
 ### 잡음 제거와 발화 종료
